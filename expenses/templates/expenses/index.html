@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Expense Notebook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 36px 18px;
+            background: #e6e0d4;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1c2430;
+            display: flex;
+            justify-content: center;
+        }
+
+        .notebook {
+            position: relative;
+            width: 100%;
+            max-width: 880px;
+            background: #fdfbf5;
+            border-radius: 8px 14px 14px 8px;
+            padding: 32px 38px 38px 74px;
+            border: 1px solid #dfd7c8;
+            box-shadow:
+                0 14px 30px rgba(20, 40, 60, 0.1),
+                inset 0 0 24px rgba(182, 164, 128, 0.16);
+        }
+
+        /* Red vertical margin line */
+        .notebook::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 52px;
+            width: 1.5px;
+            background: rgba(219, 112, 112, 0.55);
+        }
+
+        /* Spiral / punch holes on left edge */
+        .holes {
+            position: absolute;
+            left: 17px;
+            top: 28px;
+            bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .holes span {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #dcd4c5;
+            border: 1px solid #b8ae9c;
+            box-shadow: inset 1px 2px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1.5px solid #d5e1ec;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-family: 'Fraunces', serif;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #14283c;
+        }
+
+        .header p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .totals {
+            display: flex;
+            gap: 10px;
+        }
+
+        .total-box {
+            background: #fffbeb;
+            border: 1px solid #e5d48e;
+            border-radius: 9px;
+            padding: 8px 15px;
+            min-width: 108px;
+        }
+
+        .total-box small {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #786c3b;
+        }
+
+        .total-box strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #14283c;
+        }
+
+        .entry-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 0.75fr) minmax(0, 1.25fr) auto;
+            gap: 9px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 800px) {
+            .notebook {
+                padding: 26px 22px 32px 54px;
+            }
+            .notebook::before {
+                left: 38px;
+            }
+            .holes {
+                left: 12px;
+            }
+            .entry-form {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .entry-form .btn-add {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .entry-form input,
+        .entry-form select {
+            width: 100%;
+            min-width: 0;
+            height: 38px;
+            padding: 0 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            color: #1c2430;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .entry-form input:focus,
+        .entry-form select:focus {
+            border-color: #14283c;
+        }
+
+        .btn-add {
+            height: 38px;
+            padding: 0 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fdfbf5;
+            background: #14283c;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: #213e5b;
+        }
+
+        .filters {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .filters .label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #64748b;
+            margin-right: 4px;
+        }
+
+        .chip {
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 999px;
+            color: #334155;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid #d5dde6;
+        }
+
+        .chip:hover {
+            border-color: #14283c;
+            color: #14283c;
+        }
+
+        .chip.active {
+            background: #14283c;
+            color: #fdfbf5;
+            border-color: #14283c;
+        }
+
+        /* Ruled notebook lines strictly behind the rows */
+        .ruled-log {
+            border-top: 1.5px solid #b9cfe3;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 37px,
+                rgba(173, 198, 222, 0.55) 37px,
+                rgba(173, 198, 222, 0.55) 38px
+            );
+            background-position: 0 38px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 13.5px;
+        }
+
+        th {
+            height: 38px;
+            line-height: 38px;
+            text-align: left;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            padding: 0 8px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* Each data row is 38px tall so text sits centered between each 38px ruled line */
+        tbody tr {
+            height: 38px;
+        }
+
+        td {
+            height: 38px;
+            line-height: 38px;
+            padding: 0 8px;
+            vertical-align: middle;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .col-item { width: 32%; }
+        .col-cat  { width: 14%; }
+        .col-mode { width: 12%; }
+        .col-date { width: 17%; }
+        .col-amt  { width: 14%; }
+        .col-act  { width: 11%; text-align: right; }
+
+        .item-title {
+            font-weight: 600;
+            color: #14283c;
+        }
+
+        .item-note {
+            font-size: 12px;
+            color: #64748b;
+            margin-left: 6px;
+        }
+
+        .cat-pill {
+            display: inline-block;
+            line-height: 1.2;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: #e8eff6;
+            color: #1e3a5f;
+        }
+
+        .mode-text {
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .date-text {
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .amt-text {
+            font-weight: 600;
+            color: #14283c;
+        }
+
+        .btn-delete {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.2;
+            padding: 4px 9px;
+            color: #b91c1c;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #fca5a5;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background: #fee2e2;
+        }
+
+        .empty-state {
+            color: #64748b;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <main class="notebook">
+        <div class="holes" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+
+        <header class="header">
+            <div>
+                <h1>Daily Expense Notebook</h1>
+                <p>Everyday spending log &amp; category totals</p>
+            </div>
+            <div class="totals">
+                <div class="total-box">
+                    <small>Today</small>
+                    <strong>₹{{ today_spent|default:"0.00" }}</strong>
+                </div>
+                <div class="total-box">
+                    <small>Total Spent</small>
+                    <strong>₹{{ total_spent|default:"0.00" }}</strong>
+                </div>
+            </div>
+        </header>
+
+        <form method="POST" class="entry-form">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Item (e.g. Chai, Bus)" required>
+            <input type="number" step="0.01" min="0.01" name="amount" placeholder="Amount (₹)" required>
+            <select name="category">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Study">Study</option>
+                <option value="Other">Other</option>
+            </select>
+            <select name="payment_mode">
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+            </select>
+            <input type="text" name="note" placeholder="Note (optional)">
+            <button type="submit" class="btn-add">+ Add Entry</button>
+        </form>
+
+        <nav class="filters" aria-label="Filter by category">
+            <span class="label">Category:</span>
+            {% for cat in categories %}
+                <a href="?category={{ cat }}" class="chip {% if selected_category == cat %}active{% endif %}">
+                    {{ cat }}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <div class="ruled-log">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-item">Expense</th>
+                        <th class="col-cat">Category</th>
+                        <th class="col-mode">Mode</th>
+                        <th class="col-date">Date</th>
+                        <th class="col-amt">Amount</th>
+                        <th class="col-act"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in expenses %}
+                    <tr>
+                        <td class="col-item">
+                            <span class="item-title">{{ item.title }}</span>
+                            {% if item.note %}<span class="item-note">— {{ item.note }}</span>{% endif %}
+                        </td>
+                        <td class="col-cat"><span class="cat-pill">{{ item.category }}</span></td>
+                        <td class="col-mode"><span class="mode-text">{{ item.payment_mode }}</span></td>
+                        <td class="col-date"><span class="date-text">{{ item.date }}</span></td>
+                        <td class="col-amt"><span class="amt-text">₹{{ item.amount }}</span></td>
+                        <td class="col-act">
+                            <form method="POST" action="{% url 'delete_expense' item.id %}" style="margin:0; display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No expenses recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
